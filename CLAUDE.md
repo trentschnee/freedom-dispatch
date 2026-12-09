@@ -4,7 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-The repo is still the stock Vite + React + TypeScript template (`npm create vite`). `src/App.tsx` is the template demo page. Nothing app-specific has been built yet, so update this file once real architecture lands.
+Specs 01 and 02 are built.
+
+- `src/domain/` has pure functions with Vitest tests next to them:
+  - `csv.ts`: Papaparse wrapper
+  - `dates.ts`: YYYY-MM-DD validation and MM/DD/YYYY conversion, with no `Date` objects
+  - `flags.ts`: flags derived from current data, never stored
+  - `importRows.ts`: spec 02 row rules and the import report
+- `src/storage.ts`: localStorage under the key `freedom-dispatch:v1`. It takes a `Storage` argument so it can be tested with an in-memory fake.
+- `src/sample.ts`: imports the bundled CSV via `?raw`.
+- `src/components/`: thin display components.
+- `src/App.tsx`: holds `{ orders, report }` in state and saves it on every change.
+
+The template image files in `src/assets/` are no longer imported.
 
 ## Commands
 
@@ -13,7 +25,7 @@ The repo is still the stock Vite + React + TypeScript template (`npm create vite
 - `npm run lint`: ESLint over the whole repo (flat config in `eslint.config.js`)
 - `npm run preview`: serves the built `dist/`
 
-There is no test runner set up yet.
+- `npm test`: `vitest run`. Uses the node environment and needs no Vitest config.
 
 Run `npm run build` after making changes to confirm the project still builds.
 

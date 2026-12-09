@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest'
+import { isValidIsoDate, normalizeDate } from './dates.ts'
+
+describe('isValidIsoDate', () => {
+  it('accepts real dates', () => {
+    expect(isValidIsoDate('2026-11-08')).toBe(true)
+    expect(isValidIsoDate('2028-02-29')).toBe(true)
+  })
+
+  it('rejects impossible or badly shaped dates', () => {
+    expect(isValidIsoDate('2026-13-01')).toBe(false)
+    expect(isValidIsoDate('2026-02-29')).toBe(false)
+    expect(isValidIsoDate('2026-04-31')).toBe(false)
+    expect(isValidIsoDate('2026-1-08')).toBe(false)
+    expect(isValidIsoDate('')).toBe(false)
+  })
+})
+
+describe('normalizeDate', () => {
+  it('passes ISO dates through unchanged', () => {
+    expect(normalizeDate('2026-11-08')).toEqual({ value: '2026-11-08', converted: false })
+  })
+
+  it('reads MM/DD/YYYY as month/day/year', () => {
+    expect(normalizeDate('11/08/2026')).toEqual({ value: '2026-11-08', converted: true })
+  })
+
+  it('pads single digit month and day', () => {
+    expect(normalizeDate('1/5/2026')).toEqual({ value: '2026-01-05', converted: true })
+  })
+
+  it('handles leap years', () => {
+    expect(normalizeDate('02/29/2028')).toEqual({ value: '2028-02-29', converted: true })
+    expect(normalizeDate('02/29/2026')).toBeNull()
+  })
+
+  it('returns null for unreadable text', () => {
+    expect(normalizeDate('02/30/2026')).toBeNull()
+    expect(normalizeDate('2026-13-01')).toBeNull()
+    expect(normalizeDate('13/01/2026')).toBeNull()
+    expect(normalizeDate('next tuesday')).toBeNull()
+    expect(normalizeDate('2026/11/08')).toBeNull()
+  })
+})

@@ -1,0 +1,41 @@
+// No Date objects here on purpose: dates stay YYYY-MM-DD text end to end.
+
+const ISO = /^(\d{4})-(\d{2})-(\d{2})$/
+const US = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
+
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0
+}
+
+function daysInMonth(year: number, month: number): number {
+  if (month === 2) return isLeapYear(year) ? 29 : 28
+  return [4, 6, 9, 11].includes(month) ? 30 : 31
+}
+
+function isRealDate(year: number, month: number, day: number): boolean {
+  return month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth(year, month)
+}
+
+export function isValidIsoDate(s: string): boolean {
+  const m = ISO.exec(s)
+  if (!m) return false
+  return isRealDate(Number(m[1]), Number(m[2]), Number(m[3]))
+}
+
+export type NormalizedDate = { value: string; converted: boolean }
+
+// Accepts YYYY-MM-DD as is, or MM/DD/YYYY converted to YYYY-MM-DD.
+// Returns null when the text can't be read as a real date.
+export function normalizeDate(raw: string): NormalizedDate | null {
+  if (isValidIsoDate(raw)) return { value: raw, converted: false }
+
+  const m = US.exec(raw)
+  if (!m) return null
+  const month = Number(m[1])
+  const day = Number(m[2])
+  const year = Number(m[3])
+  if (!isRealDate(year, month, day)) return null
+
+  const value = `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`
+  return { value, converted: true }
+}
