@@ -1,0 +1,36 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project state
+
+The repo is still the stock Vite + React + TypeScript template (`npm create vite`). `src/App.tsx` is the template demo page. Nothing app-specific has been built yet, so update this file once real architecture lands.
+
+## Commands
+
+- `npm run dev`: Vite dev server with HMR
+- `npm run build`: `tsc -b && vite build`. The type check runs first and fails the build on type errors, including unused locals and parameters.
+- `npm run lint`: ESLint over the whole repo (flat config in `eslint.config.js`)
+- `npm run preview`: serves the built `dist/`
+
+There is no test runner set up yet.
+
+Run `npm run build` after making changes to confirm the project still builds.
+
+## Stack and config notes
+
+- React 19, Vite 8, TypeScript 6, ESLint 10. The `@vitejs/plugin-react` plugin uses Oxc, not Babel or SWC. The React Compiler is not enabled.
+- TypeScript uses project references. `tsconfig.app.json` covers `src/` (browser, bundler resolution, `noEmit`). `tsconfig.node.json` covers `vite.config.ts`.
+- `verbatimModuleSyntax` is on, so type-only imports must use `import type`. `erasableSyntaxOnly` is on, so `enum`, `namespace` and constructor parameter properties are not allowed. Use union types or const objects.
+- `allowImportingTsExtensions` is on, and the existing code imports with the extension (`import App from './App.tsx'`).
+- ESLint uses `typescript-eslint` recommended (not type-aware), `react-hooks` recommended and `react-refresh` (Vite preset). Because of the `react-refresh` rule, component files should export only components.
+- Static assets in `public/` are served from the root (for example, `/icons.svg#...` sprite references). Assets imported from `src/assets/` go through the bundler.
+
+## Working rules
+
+- Work in small steps. One commit per step, covering only the spec or specs I name, with a clear message.
+- Before saying a step is done, run npm run build and npm test and show the full output.
+- Build only what the spec says. Do not add features, libraries or files the spec does not ask for.
+- Never delete, skip or weaken a test to make it pass. Stop and tell me.
+- Commit your work. Never push. I push after I read the diff.
+- No secrets, no API keys, no real customer data.
