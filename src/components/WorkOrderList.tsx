@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { toCsv } from '../domain/csv.ts'
+import { applyListQuery, emptyQuery, MISSING_PRIORITY } from '../domain/listQuery.ts'
+import type { ListQuery } from '../domain/listQuery.ts'
 import { PRIORITIES, STATUSES, type WorkOrder } from '../domain/workOrder.ts'
 import { WorkOrderTable } from './WorkOrderTable.tsx'
-
-const MISSING = '(missing)'
 
 type Props = {
   orders: WorkOrder[]
@@ -11,45 +12,41 @@ type Props = {
 }
 
 export function WorkOrderList({ orders, today, onSelect }: Props) {
-  const [query, setQuery] = useState('')
-  const [status, setStatus] = useState('')
-  const [town, setTown] = useState('')
-  const [priority, setPriority] = useState('')
-  const [sort, setSort] = useState<'asc' | 'desc'>('asc')
+  const [query, setQuery] = useState<ListQuery>(emptyQuery)
+  const set = (changes: Partial<ListQuery>) => setQuery((q) => ({ ...q, ...changes }))
 
   // built from the data each render so a new town shows up on its own
   const statuses = STATUSES.filter((s) => orders.some((o) => o.status === s))
   const towns = [...new Set(orders.map((o) => o.town))].sort()
   const priorities = PRIORITIES.filter((p) => orders.some((o) => o.priority === p))
 
-  const q = query.trim().toLowerCase()
-  const shown = orders
-    .filter((o) => {
-      if (status && o.status !== status) return false
-      if (town && o.town !== town) return false
-      if (priority === MISSING ? o.priority !== '' : priority && o.priority !== priority) {
-        return false
-      }
-      if (!q) return true
-      return [o.id, o.customer, o.town, o.issue, o.assignedTo].some((f) =>
-        f.toLowerCase().includes(q),
-      )
-    })
-    .sort((a, b) => {
-      // due is YYYY-MM-DD so text order is date order
-      const cmp = a.due < b.due ? -1 : a.due > b.due ? 1 : 0
-      return sort === 'asc' ? cmp : -cmp
-    })
+  const shown = applyListQuery(orders, query)
+
+  // exports the same array the table renders, so the file matches the screen
+  function handleExport() {
+    const blob = new Blob([toCsv(shown)], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `work-orders-${today}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
 
   return (
     <section>
       <p>
         <label>
-          Search <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+          Search{' '}
+          <input
+            type="search"
+            value={query.search}
+            onChange={(e) => set({ search: e.target.value })}
+          />
         </label>{' '}
         <label>
           Status{' '}
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select value={query.status} onChange={(e) => set({ status: e.target.value })}>
             <option value="">All</option>
             {statuses.map((s) => (
               <option key={s}>{s}</option>
@@ -58,7 +55,7 @@ export function WorkOrderList({ orders, today, onSelect }: Props) {
         </label>{' '}
         <label>
           Town{' '}
-          <select value={town} onChange={(e) => setTown(e.target.value)}>
+          <select value={query.town} onChange={(e) => set({ town: e.target.value })}>
             <option value="">All</option>
             {towns.map((t) => (
               <option key={t}>{t}</option>
@@ -67,24 +64,30 @@ export function WorkOrderList({ orders, today, onSelect }: Props) {
         </label>{' '}
         <label>
           Priority{' '}
-          <select value={priority} onChange={(e) => setPriority(e.target.value)}>
+          <select value={query.priority} onChange={(e) => set({ priority: e.target.value })}>
             <option value="">All</option>
             {priorities.map((p) => (
               <option key={p}>{p}</option>
             ))}
-            <option>{MISSING}</option>
+            <option>{MISSING_PRIORITY}</option>
           </select>
         </label>{' '}
         <label>
           Due{' '}
-          <select value={sort} onChange={(e) => setSort(e.target.value as 'asc' | 'desc')}>
+          <select
+            value={query.sort}
+            onChange={(e) => set({ sort: e.target.value as ListQuery['sort'] })}
+          >
             <option value="asc">Earliest first</option>
             <option value="desc">Latest first</option>
           </select>
         </label>
       </p>
       <p>
-        Showing {shown.length} of {orders.length} orders
+        Showing {shown.length} of {orders.length} orders{' '}
+        <button type="button" onClick={handleExport}>
+          Export
+        </button>
       </p>
       <WorkOrderTable orders={shown} today={today} onSelect={onSelect} />
     </section>

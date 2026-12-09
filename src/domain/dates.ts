@@ -1,5 +1,6 @@
-// Dates stay YYYY-MM-DD text end to end. The only Date in here is todayIso
-// reading the clock; stored text is never parsed into a Date or compared as one.
+// Dates stay YYYY-MM-DD text end to end. The only Dates in here are todayIso
+// reading the clock and localDateOf reading an audit timestamp; stored
+// YYYY-MM-DD text is never parsed into a Date or compared as one.
 
 const ISO = /^(\d{4})-(\d{2})-(\d{2})$/
 const US = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
@@ -47,4 +48,28 @@ export function todayIso(now: Date = new Date()): string {
   const month = String(now.getMonth() + 1).padStart(2, '0')
   const day = String(now.getDate()).padStart(2, '0')
   return `${now.getFullYear()}-${month}-${day}`
+}
+
+// Audit timestamps are UTC (toISOString). Take the local day so a job
+// finished in the evening counts on the day it was finished.
+export function localDateOf(at: string): string {
+  return todayIso(new Date(at))
+}
+
+// Day number counted from 1970-01-01 (days-from-civil), integer math only
+function dayNumber(iso: string): number {
+  let year = Number(iso.slice(0, 4))
+  const month = Number(iso.slice(5, 7))
+  const day = Number(iso.slice(8, 10))
+  if (month <= 2) year -= 1
+  const era = Math.floor(year / 400)
+  const yoe = year - era * 400
+  const doy = Math.floor((153 * (month + (month > 2 ? -3 : 9)) + 2) / 5) + day - 1
+  const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy
+  return era * 146097 + doe - 719468
+}
+
+// Whole days from one YYYY-MM-DD to another, negative if to is earlier
+export function daysBetween(from: string, to: string): number {
+  return dayNumber(to) - dayNumber(from)
 }

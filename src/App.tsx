@@ -3,6 +3,7 @@ import { AuditLog } from './components/AuditLog.tsx'
 import { ImportReport } from './components/ImportReport.tsx'
 import { OrderForm } from './components/OrderForm.tsx'
 import { StatusMoves } from './components/StatusMoves.tsx'
+import { Summary } from './components/Summary.tsx'
 import { WorkOrderList } from './components/WorkOrderList.tsx'
 import { todayIso } from './domain/dates.ts'
 import { blankValues, nextId, technicians, valuesFrom } from './domain/orderForm.ts'
@@ -101,6 +102,7 @@ function App() {
         </button>
       </p>
       {renderForm()}
+      <Summary orders={state.orders} audit={state.audit} today={today} />
       <WorkOrderList orders={state.orders} today={today} onSelect={setSelectedId} />
       {selected && (
         <section>
