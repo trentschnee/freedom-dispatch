@@ -34,3 +34,12 @@ Run `npm run build` after making changes to confirm the project still builds.
 - Never delete, skip or weaken a test to make it pass. Stop and tell me.
 - Commit your work. Never push. I push after I read the diff.
 - No secrets, no API keys, no real customer data.
+
+## This app
+
+- Work order tracker for a field operations team. One page. Plain styling.
+- Data lives in the browser (localStorage). No server, no database, no logins.
+- Business rules live in src/domain as pure functions with Vitest tests. React components stay thin.
+- Every change to a work order goes through one reducer, which checks the status rule and writes the audit entries.
+- Dates are stored and compared as YYYY-MM-DD text. Never build a Date from that text to compare.
+- The specs folder is the source of truth. Build only the spec or specs I name.
