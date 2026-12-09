@@ -15,10 +15,10 @@ export function WorkOrderList({ orders, today, onSelect }: Props) {
   const [query, setQuery] = useState<ListQuery>(emptyQuery)
   const set = (changes: Partial<ListQuery>) => setQuery((q) => ({ ...q, ...changes }))
 
-  // built from the data each render so a new town shows up on its own
-  const statuses = STATUSES.filter((s) => orders.some((o) => o.status === s))
+  // Status and priority always list every allowed value, so a selected choice
+  // can't vanish when the last matching order moves. Towns come from the data
+  // so a new town shows up on its own.
   const towns = [...new Set(orders.map((o) => o.town))].sort()
-  const priorities = PRIORITIES.filter((p) => orders.some((o) => o.priority === p))
 
   const shown = applyListQuery(orders, query)
 
@@ -30,7 +30,9 @@ export function WorkOrderList({ orders, today, onSelect }: Props) {
     a.href = url
     a.download = `work-orders-${today}.csv`
     a.click()
-    URL.revokeObjectURL(url)
+    // revoking right away can cancel the download in some browsers, so give
+    // the click time to start it first
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   return (
@@ -48,7 +50,7 @@ export function WorkOrderList({ orders, today, onSelect }: Props) {
           Status{' '}
           <select value={query.status} onChange={(e) => set({ status: e.target.value })}>
             <option value="">All</option>
-            {statuses.map((s) => (
+            {STATUSES.map((s) => (
               <option key={s}>{s}</option>
             ))}
           </select>
@@ -66,7 +68,7 @@ export function WorkOrderList({ orders, today, onSelect }: Props) {
           Priority{' '}
           <select value={query.priority} onChange={(e) => set({ priority: e.target.value })}>
             <option value="">All</option>
-            {priorities.map((p) => (
+            {PRIORITIES.map((p) => (
               <option key={p}>{p}</option>
             ))}
             <option>{MISSING_PRIORITY}</option>
