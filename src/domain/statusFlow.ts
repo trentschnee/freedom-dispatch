@@ -14,6 +14,15 @@ const FORWARD: Record<Status, Status | null> = {
 export type Transition = { ok: true } | { ok: false; reason: string }
 
 export const NEEDS_TECHNICIAN = 'Assign a technician first'
+export const KEEP_TECHNICIAN = 'A Completed order keeps its technician'
+
+// Clearing the technician on a Completed order. An imported Completed order
+// that never had one (WO-1008) has nothing to remove, so blank is fine there.
+export function removesTechnician(order: WorkOrder, nextAssignedTo: string): boolean {
+  return (
+    order.status === 'Completed' && order.assignedTo.trim() !== '' && nextAssignedTo.trim() === ''
+  )
+}
 
 export function canTransition(order: WorkOrder, next: Status): Transition {
   const from = order.status

@@ -1,5 +1,5 @@
 import type { ImportResult } from './importRows.ts'
-import { canTransition } from './statusFlow.ts'
+import { canTransition, removesTechnician } from './statusFlow.ts'
 import type { Status, WorkOrder } from './workOrder.ts'
 
 // at is an ISO timestamp (new Date().toISOString()), not a YYYY-MM-DD date
@@ -63,6 +63,8 @@ export function ordersReducer(state: AppState, action: Action): AppState {
     case 'edit': {
       const order = state.orders.find((o) => o.id === action.id)
       if (!order) return state
+      const nextTech = action.changes.assignedTo
+      if (nextTech !== undefined && removesTechnician(order, nextTech)) return state
       const updated: WorkOrder = { ...order }
       const entries: AuditEntry[] = []
       // only walk the editable fields, so a stray status in changes is ignored

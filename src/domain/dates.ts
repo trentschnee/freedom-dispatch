@@ -1,4 +1,5 @@
-// No Date objects here on purpose: dates stay YYYY-MM-DD text end to end.
+// Dates stay YYYY-MM-DD text end to end. The only Date in here is todayIso
+// reading the clock; stored text is never parsed into a Date or compared as one.
 
 const ISO = /^(\d{4})-(\d{2})-(\d{2})$/
 const US = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
@@ -38,4 +39,12 @@ export function normalizeDate(raw: string): NormalizedDate | null {
 
   const value = `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`
   return { value, converted: true }
+}
+
+// Local date, not toISOString(): that one is UTC and rolls over to tomorrow
+// in the evening here.
+export function todayIso(now: Date = new Date()): string {
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${month}-${day}`
 }

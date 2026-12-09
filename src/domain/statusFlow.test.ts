@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { importSample } from '../sample.ts'
-import { canTransition, statusMoves } from './statusFlow.ts'
+import { canTransition, removesTechnician, statusMoves } from './statusFlow.ts'
 import type { Status, WorkOrder } from './workOrder.ts'
 
 const order: WorkOrder = {
@@ -115,5 +115,25 @@ describe('statusMoves', () => {
     expect(o.status).toBe('Completed')
     expect(o.assignedTo).toBe('')
     expect(offered(o)).toEqual(['Cancelled'])
+  })
+})
+
+describe('removesTechnician', () => {
+  it('is true when clearing the technician on WO-1004 (Completed)', () => {
+    const o = sampleOrder('WO-1004')
+    expect(removesTechnician(o, '')).toBe(true)
+    expect(removesTechnician(o, '   ')).toBe(true)
+  })
+
+  it('allows swapping the technician on a Completed order', () => {
+    expect(removesTechnician(sampleOrder('WO-1004'), 'T. Nguyen')).toBe(false)
+  })
+
+  it('is false when there was nothing to remove (WO-1008)', () => {
+    expect(removesTechnician(sampleOrder('WO-1008'), '')).toBe(false)
+  })
+
+  it('is false for an order that is not Completed', () => {
+    expect(removesTechnician(sampleOrder('WO-1003'), '')).toBe(false)
   })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isValidIsoDate, normalizeDate } from './dates.ts'
+import { isValidIsoDate, normalizeDate, todayIso } from './dates.ts'
 
 describe('isValidIsoDate', () => {
   it('accepts real dates', () => {
@@ -40,5 +40,15 @@ describe('normalizeDate', () => {
     expect(normalizeDate('13/01/2026')).toBeNull()
     expect(normalizeDate('next tuesday')).toBeNull()
     expect(normalizeDate('2026/11/08')).toBeNull()
+  })
+})
+
+describe('todayIso', () => {
+  it('uses the local date, even late in the evening', () => {
+    expect(todayIso(new Date(2026, 11, 9, 23, 30))).toBe('2026-12-09')
+  })
+
+  it('pads single digit month and day', () => {
+    expect(todayIso(new Date(2026, 0, 5))).toBe('2026-01-05')
   })
 })

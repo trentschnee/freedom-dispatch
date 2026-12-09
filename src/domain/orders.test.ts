@@ -53,6 +53,29 @@ describe('ordersReducer: edit', () => {
     expect(next.audit.map((e) => e.field)).toEqual(['issue'])
   })
 
+  it('refuses removing the technician from WO-1004 (Completed)', () => {
+    const state = start()
+    const next = ordersReducer(state, {
+      type: 'edit',
+      id: 'WO-1004',
+      changes: { assignedTo: '', town: 'Hesston' },
+      at: AT,
+    })
+    expect(next).toBe(state)
+    expect(find(next, 'WO-1004').assignedTo).toBe('D. Ortiz')
+  })
+
+  it('still allows swapping the technician on WO-1004', () => {
+    const next = ordersReducer(start(), {
+      type: 'edit',
+      id: 'WO-1004',
+      changes: { assignedTo: 'T. Nguyen' },
+      at: AT,
+    })
+    expect(find(next, 'WO-1004').assignedTo).toBe('T. Nguyen')
+    expect(next.audit).toHaveLength(1)
+  })
+
   it('ignores an unknown id', () => {
     const state = start()
     expect(ordersReducer(state, { type: 'edit', id: 'WO-9999', changes: { town: 'X' }, at: AT })).toBe(

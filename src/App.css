@@ -23,3 +23,17 @@ tr.flagged td {
 .moves span {
   margin-right: 8px;
 }
+
+.order-form label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.order-form p {
+  margin: 4px 0;
+}
+
+.error {
+  color: #b00020;
+  margin-left: 8px;
+}
