@@ -1,3 +1,11 @@
+# Freedom Dispatch
+
+Work order tracker for a field operations team. Data lives in the browser (localStorage).
+
+## First thing to add: who made each change
+
+The audit log records the work order, field, old value, new value and time of every change, but not who made it. There are no logins, so there is no user to record. Adding logins and a "who" on each audit entry is the first thing to build next.
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

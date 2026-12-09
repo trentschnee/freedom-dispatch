@@ -18,3 +18,8 @@ th {
 tr.flagged td {
   background: #fff6db;
 }
+
+.moves button,
+.moves span {
+  margin-right: 8px;
+}

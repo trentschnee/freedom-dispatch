@@ -4,17 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Specs 01 and 02 are built.
+Specs 01, 02, 04 and 06 are built.
 
 - `src/domain/` has pure functions with Vitest tests next to them:
   - `csv.ts`: Papaparse wrapper
   - `dates.ts`: YYYY-MM-DD validation and MM/DD/YYYY conversion, with no `Date` objects
   - `flags.ts`: flags derived from current data, never stored
   - `importRows.ts`: spec 02 row rules and the import report
-- `src/storage.ts`: localStorage under the key `freedom-dispatch:v1`. It takes a `Storage` argument so it can be tested with an in-memory fake.
+  - `statusFlow.ts`: `canTransition(order, next)` (spec 04) and `statusMoves(order)` for the UI
+  - `orders.ts`: `ordersReducer`, the only place orders change. Actions are `move`, `edit`, `create` and `load`. It calls `canTransition` before any status change and appends audit entries (spec 06). Refused or no-change actions return the same state object. `edit` and `create` have no form yet (spec 03).
+- `src/storage.ts`: localStorage under the key `freedom-dispatch:v1`, holding `{ orders, report, audit }`. It takes a `Storage` argument so it can be tested with an in-memory fake.
 - `src/sample.ts`: imports the bundled CSV via `?raw`.
 - `src/components/`: thin display components.
-- `src/App.tsx`: holds `{ orders, report }` in state and saves it on every change.
+- `src/App.tsx`: `useReducer(ordersReducer)`, saves the state on every change. Clicking an ID shows that order's status moves and audit log.
 
 The template image files in `src/assets/` are no longer imported.
 

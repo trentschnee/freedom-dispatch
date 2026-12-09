@@ -1,9 +1,7 @@
-import type { ImportResult } from './domain/importRows.ts'
+import type { AppState } from './domain/orders.ts'
 
 export const STORAGE_KEY = 'freedom-dispatch:v1'
 const VERSION = 1
-
-export type AppState = ImportResult
 
 type Saved = { version: number } & AppState
 
@@ -15,7 +13,9 @@ export function loadSaved(storage: Pick<Storage, 'getItem'>): AppState | null {
   try {
     const saved = JSON.parse(text) as Partial<Saved>
     if (saved.version !== VERSION || !saved.orders || !saved.report) return null
-    return { orders: saved.orders, report: saved.report }
+    // saves from before the audit log existed have no entries to keep
+    const audit = Array.isArray(saved.audit) ? saved.audit : []
+    return { orders: saved.orders, report: saved.report, audit }
   } catch {
     return null
   }

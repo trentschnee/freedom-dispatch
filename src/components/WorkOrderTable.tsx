@@ -1,9 +1,12 @@
 import { flagsFor } from '../domain/flags.ts'
 import type { WorkOrder } from '../domain/workOrder.ts'
 
-type Props = { orders: WorkOrder[] }
+type Props = {
+  orders: WorkOrder[]
+  onSelect: (id: string) => void
+}
 
-export function WorkOrderTable({ orders }: Props) {
+export function WorkOrderTable({ orders, onSelect }: Props) {
   return (
     <table>
       <thead>
@@ -25,7 +28,11 @@ export function WorkOrderTable({ orders }: Props) {
           const flags = flagsFor(o)
           return (
             <tr key={o.id} className={flags.length > 0 ? 'flagged' : undefined}>
-              <td>{o.id}</td>
+              <td>
+                <button type="button" onClick={() => onSelect(o.id)}>
+                  {o.id}
+                </button>
+              </td>
               <td>{o.customer}</td>
               <td>{o.town}</td>
               <td>{o.issue}</td>

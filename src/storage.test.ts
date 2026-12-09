@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { initialState, ordersReducer } from './domain/orders.ts'
 import { importSample } from './sample.ts'
 import { STORAGE_KEY, loadSaved, saveState } from './storage.ts'
 
@@ -17,20 +18,30 @@ describe('storage', () => {
 
   it('round trips the saved state', () => {
     const storage = memoryStorage()
-    const state = importSample()
+    const state = initialState(importSample())
     saveState(storage, state)
     expect(loadSaved(storage)).toEqual(state)
   })
 
-  it('keeps edits across a reload', () => {
+  it('keeps edits and their audit entries across a reload', () => {
     const storage = memoryStorage()
-    const state = importSample()
-    const edited = {
-      ...state,
-      orders: state.orders.map((o) => (o.id === 'WO-1005' ? { ...o, priority: 'Low' as const } : o)),
-    }
+    const edited = ordersReducer(initialState(importSample()), {
+      type: 'edit',
+      id: 'WO-1005',
+      changes: { priority: 'Low' },
+      at: '2026-12-09T15:00:00.000Z',
+    })
     saveState(storage, edited)
-    expect(loadSaved(storage)?.orders.find((o) => o.id === 'WO-1005')?.priority).toBe('Low')
+    const loaded = loadSaved(storage)
+    expect(loaded?.orders.find((o) => o.id === 'WO-1005')?.priority).toBe('Low')
+    expect(loaded?.audit).toEqual(edited.audit)
+    expect(loaded?.audit).toHaveLength(1)
+  })
+
+  it('loads a save from before the audit log with an empty log', () => {
+    const storage = memoryStorage()
+    storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, ...importSample() }))
+    expect(loadSaved(storage)?.audit).toEqual([])
   })
 
   it('ignores bad JSON', () => {
