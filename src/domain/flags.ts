@@ -21,3 +21,10 @@ export function flagsFor(order: WorkOrder): Flag[] {
   }
   return flags
 }
+
+// Kept out of flagsFor because it depends on the day, and the import report
+// shouldn't change just because time passed. today is local YYYY-MM-DD.
+export function isPastDue(order: WorkOrder, today: string): boolean {
+  if (order.status === 'Completed' || order.status === 'Cancelled') return false
+  return order.due < today
+}

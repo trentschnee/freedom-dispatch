@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { flagsFor } from './flags.ts'
+import { flagsFor, isPastDue } from './flags.ts'
 import type { WorkOrder } from './workOrder.ts'
 
 const clean: WorkOrder = {
@@ -45,5 +45,26 @@ describe('flagsFor', () => {
 
   it('does not flag due on the same day as created', () => {
     expect(flagsFor({ ...clean, due: clean.created })).toEqual([])
+  })
+})
+
+describe('isPastDue', () => {
+  const today = '2026-12-09'
+  const open: WorkOrder = { ...clean, status: 'Scheduled' }
+
+  it('is past due when due yesterday', () => {
+    expect(isPastDue({ ...open, due: '2026-12-08' }, today)).toBe(true)
+  })
+
+  it('is not past due when due today', () => {
+    expect(isPastDue({ ...open, due: today }, today)).toBe(false)
+  })
+
+  it('is never past due once Completed', () => {
+    expect(isPastDue({ ...open, status: 'Completed', due: '2026-12-08' }, today)).toBe(false)
+  })
+
+  it('is never past due once Cancelled', () => {
+    expect(isPastDue({ ...open, status: 'Cancelled', due: '2026-12-08' }, today)).toBe(false)
   })
 })

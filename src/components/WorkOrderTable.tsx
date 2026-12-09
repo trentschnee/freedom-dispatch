@@ -1,12 +1,13 @@
-import { flagsFor } from '../domain/flags.ts'
+import { flagsFor, isPastDue } from '../domain/flags.ts'
 import type { WorkOrder } from '../domain/workOrder.ts'
 
 type Props = {
   orders: WorkOrder[]
+  today: string
   onSelect: (id: string) => void
 }
 
-export function WorkOrderTable({ orders, onSelect }: Props) {
+export function WorkOrderTable({ orders, today, onSelect }: Props) {
   return (
     <table>
       <thead>
@@ -25,9 +26,10 @@ export function WorkOrderTable({ orders, onSelect }: Props) {
       </thead>
       <tbody>
         {orders.map((o) => {
-          const flags = flagsFor(o)
+          const messages = flagsFor(o).map((f) => f.message)
+          if (isPastDue(o, today)) messages.push('past due')
           return (
-            <tr key={o.id} className={flags.length > 0 ? 'flagged' : undefined}>
+            <tr key={o.id} className={messages.length > 0 ? 'flagged' : undefined}>
               <td>
                 <button type="button" onClick={() => onSelect(o.id)}>
                   {o.id}
@@ -41,7 +43,7 @@ export function WorkOrderTable({ orders, onSelect }: Props) {
               <td>{o.assignedTo}</td>
               <td>{o.created}</td>
               <td>{o.due}</td>
-              <td>{flags.map((f) => f.message).join(', ')}</td>
+              <td>{messages.join(', ')}</td>
             </tr>
           )
         })}

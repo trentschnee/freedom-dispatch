@@ -3,7 +3,7 @@ import { AuditLog } from './components/AuditLog.tsx'
 import { ImportReport } from './components/ImportReport.tsx'
 import { OrderForm } from './components/OrderForm.tsx'
 import { StatusMoves } from './components/StatusMoves.tsx'
-import { WorkOrderTable } from './components/WorkOrderTable.tsx'
+import { WorkOrderList } from './components/WorkOrderList.tsx'
 import { todayIso } from './domain/dates.ts'
 import { blankValues, nextId, technicians, valuesFrom } from './domain/orderForm.ts'
 import { initialState, ordersReducer } from './domain/orders.ts'
@@ -25,6 +25,7 @@ function App() {
   const [form, setForm] = useState<FormState>(null)
   const selected = state.orders.find((o) => o.id === selectedId)
   const editing = form?.mode === 'edit' ? state.orders.find((o) => o.id === form.id) : undefined
+  const today = todayIso()
 
   useEffect(() => {
     saveState(localStorage, state)
@@ -92,7 +93,7 @@ function App() {
     <main>
       <h1>Work orders</h1>
       <p>
-        <button type="button" onClick={() => setForm({ mode: 'create', created: todayIso() })}>
+        <button type="button" onClick={() => setForm({ mode: 'create', created: today })}>
           New work order
         </button>{' '}
         <button type="button" onClick={handleReset}>
@@ -100,7 +101,7 @@ function App() {
         </button>
       </p>
       {renderForm()}
-      <WorkOrderTable orders={state.orders} onSelect={setSelectedId} />
+      <WorkOrderList orders={state.orders} today={today} onSelect={setSelectedId} />
       {selected && (
         <section>
           <h2>
